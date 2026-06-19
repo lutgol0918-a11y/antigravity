@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Planner - 과제 일정 통합 관리</title>
+    <!-- Google Fonts & Lucide Icons CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+    <!-- 1. LOGIN / SIGNUP SCREEN -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <!-- Login Card -->
+            <div id="login-card" class="auth-card">
+                <div class="auth-header">
+                    <div class="logo-icon">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h1>Campus Planner</h1>
+                    <p>대학 생활의 모든 과제와 시험 일정을 한눈에 관리하세요</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-id">아이디</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="login-id" placeholder="아이디를 입력하세요" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-pw">비밀번호</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-pw" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">로그인</button>
+                </form>
+                <div class="auth-footer">
+                    <span>처음이신가요?</span>
+                    <button type="button" class="btn-link" id="go-signup-btn">회원가입</button>
+                </div>
+            </div>
+
+            <!-- Signup Card -->
+            <div id="signup-card" class="auth-card hidden">
+                <div class="auth-header">
+                    <div class="logo-icon">
+                        <i data-lucide="user-plus"></i>
+                    </div>
+                    <h1>Campus Planner</h1>
+                    <p>회원가입 후 간편하게 일정을 등록해 보세요</p>
+                </div>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-id">아이디</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="signup-id" placeholder="사용할 아이디" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-name">이름</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="smile"></i>
+                            <input type="text" id="signup-name" placeholder="실명을 입력하세요" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">이메일</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="signup-email" placeholder="example@email.com" required autocomplete="email">
+                        </div>
+                    </div>
+                    <div class="form-group grid-2">
+                        <div>
+                            <label for="signup-dept">학과</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="book-open"></i>
+                                <input type="text" id="signup-dept" placeholder="예: 컴퓨터공학과" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="signup-sid">학번</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="hash"></i>
+                                <input type="text" id="signup-sid" placeholder="예: 20240001" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-pw">비밀번호</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="signup-pw" placeholder="영문, 숫자 조합 6자 이상" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">회원가입 완료</button>
+                </form>
+                <div class="auth-footer">
+                    <span>이미 계정이 있으신가요?</span>
+                    <button type="button" class="btn-link" id="go-login-btn">로그인으로 돌아가기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN SYSTEM SCREEN -->
+    <div id="main-screen" class="main-screen hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i data-lucide="graduation-cap" class="brand-logo"></i>
+                <span class="brand-title">Campus Planner</span>
+            </div>
+            
+            <div class="user-profile-widget">
+                <div class="avatar">
+                    <span id="user-initial">U</span>
+                </div>
+                <div class="user-info">
+                    <span id="user-display-name" class="user-name">사용자</span>
+                    <span id="user-display-details" class="user-details">학번 | 학과</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <button class="nav-item active" data-tab="dashboard">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span>대시보드</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-tab="assignments">
+                            <i data-lucide="clipboard-list"></i>
+                            <span>과제 관리</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-tab="exams">
+                            <i data-lucide="award"></i>
+                            <span>시험 일정 관리</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item" data-tab="calendar">
+                            <i data-lucide="calendar"></i>
+                            <span>통합 캘린더</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-logout w-100">
+                    <i data-lucide="log-out"></i>
+                    <span>로그아웃</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="content-wrapper">
+            <!-- Mobile Header -->
+            <header class="mobile-header">
+                <div class="mobile-brand">
+                    <i data-lucide="graduation-cap"></i>
+                    <span>Campus Planner</span>
+                </div>
+                <button id="mobile-menu-toggle" class="btn-icon">
+                    <i data-lucide="menu"></i>
+                </button>
+            </header>
+
+            <main class="main-content">
+                <!-- 2-A. DASHBOARD TAB -->
+                <section id="tab-dashboard" class="tab-content">
+                    <div class="page-header">
+                        <div>
+                            <h1 id="welcome-message">안녕하세요! 학업 계획을 확인하세요.</h1>
+                            <p class="text-muted">오늘 등록된 주요 마감 정보와 진행 상태를 한눈에 모니터링합니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Deadline Urgent Banner (마감 3일 이내) -->
+                    <div id="urgent-alert-area" class="alert-banner hidden">
+                        <div class="alert-icon">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <h3>마감 임박 일정이 존재합니다!</h3>
+                            <ul id="urgent-alert-list">
+                                <!-- JS에서 동적 삽입 -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Stat Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon assignment">
+                                <i data-lucide="file-text"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">남은 과제</span>
+                                <h2 id="stat-pending-assignments">0개</h2>
+                                <span class="stat-desc">총 <span id="stat-total-assignments">0</span>개 중</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon exam">
+                                <i data-lucide="award"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">예정된 시험</span>
+                                <h2 id="stat-upcoming-exams">0개</h2>
+                                <span class="stat-desc">학습 공간 확인 필요</span>
+                            </div>
+                        </div>
+                        <div class="stat-card progress-stat-card">
+                            <div class="stat-info">
+                                <span class="stat-label">과제 진행률 / 완료율</span>
+                                <div class="progress-container">
+                                    <div class="progress-bar-wrapper">
+                                        <div id="stat-progress-bar" class="progress-bar" style="width: 0%"></div>
+                                    </div>
+                                    <span id="stat-progress-percent" class="progress-percent">0%</span>
+                                </div>
+                                <span class="stat-desc">완료 과제: <span id="stat-completed-assignments">0</span>개</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Layout -->
+                    <div class="dashboard-layout">
+                        <!-- Left Pane: Today's Tasks -->
+                        <div class="dashboard-pane">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title-wrapper">
+                                        <i data-lucide="check-square" class="icon-blue"></i>
+                                        <h2>오늘 해야 할 일 목록</h2>
+                                    </div>
+                                    <span class="badge badge-primary" id="today-tasks-count">0개</span>
+                                </div>
+                                <div class="card-body">
+                                    <ul id="today-task-list" class="task-list">
+                                        <!-- JS에서 동적 삽입 -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pane: Weekly Summary -->
+                        <div class="dashboard-pane">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title-wrapper">
+                                        <i data-lucide="calendar-range" class="icon-blue"></i>
+                                        <h2>이번 주 일정 요약</h2>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div id="weekly-summary-list" class="weekly-summary-list">
+                                        <!-- JS에서 동적 삽입 -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2-B. ASSIGNMENTS TAB -->
+                <section id="tab-assignments" class="tab-content hidden">
+                    <div class="page-header flex-header">
+                        <div>
+                            <h1>과제 관리</h1>
+                            <p class="text-muted">제출해야 할 과제들을 기록하고 중요도별로 관리해 보세요.</p>
+                        </div>
+                        <button id="btn-open-assignment-modal" class="btn btn-primary">
+                            <i data-lucide="plus"></i>
+                            <span>새 과제 추가</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="search-input-wrapper">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="assignment-search" placeholder="과목명 또는 과제명 검색...">
+                        </div>
+                        <select id="assignment-importance-filter" class="filter-select">
+                            <option value="all">모든 중요도</option>
+                            <option value="높음">중요도: 높음</option>
+                            <option value="보통">중요도: 보통</option>
+                            <option value="낮음">중요도: 낮음</option>
+                        </select>
+                        <select id="assignment-status-filter" class="filter-select">
+                            <option value="all">전체 상태</option>
+                            <option value="pending">진행 중</option>
+                            <option value="completed">완료됨</option>
+                        </select>
+                    </div>
+
+                    <div id="assignment-list" class="grid-layout">
+                        <!-- 과제 카드 목록 -->
+                    </div>
+                </section>
+
+                <!-- 2-C. EXAMS TAB -->
+                <section id="tab-exams" class="tab-content hidden">
+                    <div class="page-header flex-header">
+                        <div>
+                            <h1>시험 일정 관리</h1>
+                            <p class="text-muted">중요한 시험 일정을 기록하고 장소와 시간표를 기록하세요.</p>
+                        </div>
+                        <button id="btn-open-exam-modal" class="btn btn-primary">
+                            <i data-lucide="plus"></i>
+                            <span>새 시험 추가</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="search-input-wrapper">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="exam-search" placeholder="과목명 또는 시험명 검색...">
+                        </div>
+                    </div>
+
+                    <div id="exam-list" class="grid-layout">
+                        <!-- 시험 카드 목록 -->
+                    </div>
+                </section>
+
+                <!-- 2-D. CALENDAR TAB -->
+                <section id="tab-calendar" class="tab-content hidden">
+                    <div class="page-header">
+                        <div>
+                            <h1>통합 캘린더</h1>
+                            <p class="text-muted">과제 마감(파란색)과 시험 일정(초록색)을 월별 캘린더에서 한눈에 조망합니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="calendar-card">
+                        <div class="calendar-header">
+                            <button id="cal-prev-btn" class="btn-icon-nav">
+                                <i data-lucide="chevron-left"></i>
+                            </button>
+                            <h2 id="calendar-title">2026년 06월</h2>
+                            <button id="cal-next-btn" class="btn-icon-nav">
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="calendar-legend">
+                            <div class="legend-item">
+                                <span class="dot blue"></span>
+                                <span>과제 (마감일)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="dot green"></span>
+                                <span>시험 일정</span>
+                            </div>
+                        </div>
+
+                        <div class="calendar-wrapper">
+                            <div class="calendar-days">
+                                <div>일</div>
+                                <div>월</div>
+                                <div>화</div>
+                                <div>수</div>
+                                <div>목</div>
+                                <div>금</div>
+                                <div>토</div>
+                            </div>
+                            <div id="calendar-cells" class="calendar-cells">
+                                <!-- JS에서 삽입 -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- 3. MODALS -->
+    <!-- Assignment Add/Edit Modal -->
+    <div id="assignment-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="assignment-modal-title">새 과제 추가</h2>
+                    <button class="btn-close modal-close-btn">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <form id="assignment-form">
+                    <input type="hidden" id="assignment-id">
+                    <div class="form-group">
+                        <label for="asm-subject">과목명</label>
+                        <input type="text" id="asm-subject" placeholder="예: 웹프로그래밍기초" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="asm-title">과제명</label>
+                        <input type="text" id="asm-title" placeholder="예: HTML/CSS 실습 과제 제출" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="asm-description">과제 설명</label>
+                        <textarea id="asm-description" rows="3" placeholder="과제의 세부 내용을 입력하세요" required></textarea>
+                    </div>
+                    <div class="form-group grid-2">
+                        <div>
+                            <label for="asm-deadline">마감일</label>
+                            <input type="date" id="asm-deadline" required>
+                        </div>
+                        <div>
+                            <label for="asm-importance">중요도</label>
+                            <select id="asm-importance" required>
+                                <option value="높음">높음</option>
+                                <option value="보통" selected>보통</option>
+                                <option value="낮음">낮음</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary modal-close-btn">취소</button>
+                        <button type="submit" class="btn btn-primary">저장하기</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Add/Edit Modal -->
+    <div id="exam-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="exam-modal-title">새 시험 추가</h2>
+                    <button class="btn-close modal-close-btn">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <form id="exam-form">
+                    <input type="hidden" id="exam-id">
+                    <div class="form-group">
+                        <label for="ex-subject">과목명</label>
+                        <input type="text" id="ex-subject" placeholder="예: 자료구조" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ex-title">시험명</label>
+                        <input type="text" id="ex-title" placeholder="예: 중간고사 필기시험" required>
+                    </div>
+                    <div class="form-group grid-2">
+                        <div>
+                            <label for="ex-date">시험 날짜 및 시간</label>
+                            <input type="datetime-local" id="ex-date" required>
+                        </div>
+                        <div>
+                            <label for="ex-location">시험 장소</label>
+                            <input type="text" id="ex-location" placeholder="예: 제2공학관 302호" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary modal-close-btn">취소</button>
+                        <button type="submit" class="btn btn-primary">저장하기</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Detail Popup Modal (For Calendar Event Click) -->
+    <div id="detail-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="detail-type-badge">상세 정보</h2>
+                    <button class="btn-close modal-close-btn">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="detail-body">
+                    <h1 id="detail-title" class="detail-title">일정명</h1>
+                    <div class="detail-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">과목</span>
+                            <span id="detail-subject" class="meta-value">과목명</span>
+                        </div>
+                        <div id="detail-deadline-wrapper" class="meta-item">
+                            <span class="meta-label">마감 및 일정</span>
+                            <span id="detail-date" class="meta-value">일시</span>
+                        </div>
+                        <div id="detail-importance-wrapper" class="meta-item">
+                            <span class="meta-label">중요도</span>
+                            <span id="detail-importance" class="badge">보통</span>
+                        </div>
+                        <div id="detail-location-wrapper" class="meta-item">
+                            <span class="meta-label">장소</span>
+                            <span id="detail-location" class="meta-value">장소명</span>
+                        </div>
+                    </div>
+                    <div class="detail-desc-box">
+                        <h4>설명 / 메모</h4>
+                        <p id="detail-desc">설명이 들어가는 자리입니다.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-close-btn">닫기</button>
+                    <button type="button" id="detail-edit-btn" class="btn btn-primary">수정</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=6"></script>
+</body>
+</html>
